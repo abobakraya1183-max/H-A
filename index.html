@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كورة هب | أخبار الكرة المصرية والعالمية، النتائج، المواعيد والترتيب</title>
+  <meta name="description" content="منصة رياضية عربية متكاملة لمتابعة أخبار كرة القدم المصرية والعالمية، نتائج المباريات، جداول الترتيب، الهدافين، ولوحة تحكم لتحديث البيانات واستيراد JSON أو الربط مع API." />
+  <meta name="keywords" content="أخبار كرة القدم, الدوري المصري, الدوري الإنجليزي, دوري أبطال أوروبا, نتائج المباريات, جدول الترتيب, الهدافين, كورة" />
+  <meta property="og:title" content="كورة هب | بوابة النتائج والأخبار الرياضية" />
+  <meta property="og:description" content="تابع المباريات والترتيب والهدافين والأخبار مع لوحة تحديث فورية ودعم JSON و API." />
+  <meta property="og:type" content="website" />
+
+  <!-- خط Inter وخط عربي واضح مع دعم Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            pitch: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: #047857;
+      color: #ffffff;
+      box-shadow: 0 4px 12px -2px rgba(4, 120, 87, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- شريط تنبيه البيانات المحلية / الأولية -->
+  <div id="dataModeBanner" class="bg-amber-50 border-b border-amber-200 text-amber-900 text-xs sm:text-sm px-4 py-2">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+        <span id="modeBannerText">وضع البيانات المحلية / النموذجية: البيانات المعروضة قابلة للتعديل اليدوي أو الاستيراد عبر JSON أو الربط مع API رياضي.</span>
+      </div>
+      <button type="button" onclick="switchTab('control')" class="underline font-bold hover:text-amber-700">
+        إدارة البيانات والربط
+      </button>
+    </div>
+  </div>
+
+  <!-- رأس الموقع الرئيسي -->
+  <header class="bg-gradient-to-l from-emerald-900 via-emerald-800 to-slate-900 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-2xl">
+            ⚽
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">كورة هب <span class="text-emerald-300 text-sm font-semibold">Kooora Hub</span></h1>
+            <p class="text-xs sm:text-sm text-emerald-100/90">متابعة الكرة المصرية والعالمية — نتائج، مواعيد، ترتيب، هدافون وأخبار</p>
+          </div>
+        </div>
+
+        <!-- ملخص سريع وحالة المزامنة -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
+          <span id="syncStatusBadge" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 font-semibold">
+            مصدر البيانات: محلي / افتراضي
+          </span>
+          <span id="lastUpdatedLabel" class="px-3 py-1.5 rounded-full bg-black/25 text-emerald-100">
+            آخر تحديث: --
+          </span>
+        </div>
+      </div>
+
+      <!-- شريط التبويبات -->
+      <nav aria-label="أقسام الموقع" class="mt-4 flex items-center gap-2 overflow-x-auto pb-1">
+        <button type="button" role="tab" aria-selected="true" data-tab="matches" onclick="switchTab('matches')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition bg-white/10 text-white hover:bg-white/20">
+          النتائج والمواعيد
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="standings" onclick="switchTab('standings')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition bg-white/10 text-white hover:bg-white/20">
+          جدول الترتيب
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="scorers" onclick="switchTab('scorers')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition bg-white/10 text-white hover:bg-white/20">
+          قائمة الهدافين
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="news" onclick="switchTab('news')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition bg-white/10 text-white hover:bg-white/20">
+          الأخبار الرياضية
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="control" onclick="switchTab('control')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition bg-emerald-500/25 text-emerald-100 border border-emerald-400/30 hover:bg-emerald-500/35">
+          مركز التحكم والتحديث
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- صندوق الرسائل والتنبيهات (بديل آمن عن alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 z-50 flex flex-col gap-2 max-w-md pointer-events-none"></div>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- فلاتر عامة للبطولات والبحث -->
+    <section id="quickFilterBar" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold text-slate-500">تصفية البطولة:</span>
+        <select id="leagueFilter" onchange="renderAllViews()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <option value="ALL">جميع البطولات</option>
+          <option value="الدوري المصري">الدوري المصري</option>
+          <option value="الدوري الإنجليزي">الدوري الإنجليزي</option>
+          <option value="دوري أبطال أوروبا">دوري أبطال أوروبا</option>
+          <option value="الدوري الإسباني">الدوري الإسباني</option>
+        </select>
+
+        <select id="matchStatusFilter" onchange="renderMatches()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <option value="ALL">كل المباريات</option>
+          <option value="FINISHED">منتهية</option>
+          <option value="SCHEDULED">قادمة</option>
+          <option value="LIVE">جارية</option>
+        </select>
+      </div>
+
+      <div class="relative w-full sm:w-72">
+        <input id="searchInput" type="text" oninput="renderAllViews()" placeholder="ابحث عن فريق، لاعب أو خبر..." class="w-full rounded-xl border border-slate-300 bg-slate-50 pr-3 pl-9 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        <span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
+      </div>
+    </section>
+
+    <!-- 1. قسم النتائج والمواعيد -->
+    <section id="panel-matches" class="tab-panel space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">النتائج والمواعيد</h2>
+        <span id="matchesCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">0 مباراة</span>
+      </div>
+      <div id="matchesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 2. قسم جدول الترتيب -->
+    <section id="panel-standings" class="tab-panel hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">جدول ترتيب الفرق</h2>
+        <span class="text-xs text-slate-500">لعب (ل) • فوز (ف) • تعادل (ت) • خسارة (خ) • نقاط (ن)</span>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-sm text-right border-collapse">
+          <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-3 font-bold">#</th>
+              <th class="py-3 px-4 font-bold">الفريق</th>
+              <th class="py-3 px-3 font-bold">البطولة</th>
+              <th class="py-3 px-3 font-bold text-center">ل</th>
+              <th class="py-3 px-3 font-bold text-center">ف</th>
+              <th class="py-3 px-3 font-bold text-center">ت</th>
+              <th class="py-3 px-3 font-bold text-center">خ</th>
+              <th class="py-3 px-3 font-bold text-center">له:عليه</th>
+              <th class="py-3 px-4 font-bold text-center">النقاط</th>
+            </tr>
+          </thead>
+          <tbody id="standingsTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. قسم الهدافين -->
+    <section id="panel-scorers" class="tab-panel hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">قائمة الهدافين</h2>
+        <span class="text-xs text-slate-500">مرتبة تنازلياً حسب عدد الأهداف</span>
+      </div>
+      <div id="scorersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 4. قسم الأخبار الرياضية -->
+    <section id="panel-news" class="tab-panel hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">آخر الأخبار الرياضية</h2>
+        <span id="newsCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700">0 خبر</span>
+      </div>
+      <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- 5. مركز التحكم والتحديث والربط -->
+    <section id="panel-control" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">مركز التحكم والتحديث والربط</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              أضف وعدّل المباريات والترتيب والهدافين والأخبار مباشرة، أو استورد/صدّر ملفات <code class="bg-slate-100 px-1.5 py-0.5 rounded">JSON</code>، أو اربط مصدراً خارجياً عبر <code class="bg-slate-100 px-1.5 py-0.5 rounded">API</code>.
+            </p>
+          </div>
+
+          <!-- أزرار إدارة الحالة العامة -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="resetToSampleData()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">
+              استعادة البيانات النموذجية
+            </button>
+            <button type="button" onclick="initBlankData()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-800 border border-slate-300 hover:bg-slate-200 transition">
+              تهيئة بيانات فارغة
+            </button>
+            <button type="button" onclick="clearAllStoredData()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+              مسح المحفوظ نهائياً
+            </button>
+          </div>
+        </div>
+
+        <!-- تبويبات فرعية داخل مركز التحكم -->
+        <div class="mt-4 flex flex-wrap gap-2 border-b border-slate-100 pb-3">
+          <button type="button" id="subtab-manual" onclick="switchControlSubtab('manual')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-white">
+            1. التعديل والإضافة المباشرة
+          </button>
+          <button type="button" id="subtab-json" onclick="switchControlSubtab('json')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            2. استيراد وتصدير JSON
+          </button>
+          <button type="button" id="subtab-api" onclick="switchControlSubtab('api')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            3. إعدادات الربط مع API
+          </button>
+        </div>
+
+        <!-- أولاً: التعديل والإضافة المباشرة -->
+        <div id="control-manual" class="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- نموذج إضافة/تحديث مباراة -->
+          <form onsubmit="handleMatchSubmit(event)" class="rounded-2xl border border-slate-200 p-4 bg-slate-50/60 space-y-3">
+            <h3 class="font-extrabold text-slate-800 flex items-center justify-between">
+              <span>إضافة / تحديث مباراة</span>
+              <button type="button" onclick="resetMatchForm()" class="text-xs font-semibold text-emerald-700 hover:underline">تفريغ النموذج</button>
+            </h3>
+            <input type="hidden" id="matchEditId" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">الفريق الأول (المضيف)</label>
+                <input id="matchHomeTeam" type="text" required placeholder="مثال: الأهلي" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">الفريق الثاني (الضيف)</label>
+                <input id="matchAwayTeam" type="text" required placeholder="مثال: الزمالك" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">أهداف المضيف</label>
+                <input id="matchHomeScore" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">أهداف الضيف</label>
+                <input id="matchAwayScore" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">الحالة</label>
+                <select id="matchStatus" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                  <option value="SCHEDULED">قادمة</option>
+                  <option value="LIVE">جارية</option>
+                  <option value="FINISHED">منتهية</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">البطولة</label>
+                <input id="matchLeague" type="text" required value="الدوري المصري" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">التوقيت / التاريخ</label>
+                <input id="matchTime" type="text" required placeholder="مثال: اليوم 20:00" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 transition">
+              حفظ المباراة
+            </button>
+          </form>
+
+          <!-- نموذج إضافة/تحديث فريق في الترتيب -->
+          <form onsubmit="handleStandingSubmit(event)" class="rounded-2xl border border-slate-200 p-4 bg-slate-50/60 space-y-3">
+            <h3 class="font-extrabold text-slate-800 flex items-center justify-between">
+              <span>إضافة / تحديث فريق في جدول الترتيب</span>
+              <button type="button" onclick="resetStandingForm()" class="text-xs font-semibold text-emerald-700 hover:underline">تفريغ النموذج</button>
+            </h3>
+            <input type="hidden" id="standingEditId" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">اسم الفريق</label>
+                <input id="standingTeam" type="text" required placeholder="مثال: بيراميدز" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">البطولة</label>
+                <input id="standingLeague" type="text" required value="الدوري المصري" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-4 gap-2">
+              <div>
+                <label class="block text-xs font-bold mb-1">لعب</label>
+                <input id="standingPlayed" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">فوز</label>
+                <input id="standingWon" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">تعادل</label>
+                <input id="standingDrawn" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">خسارة</label>
+                <input id="standingLost" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">أهداف له</label>
+                <input id="standingGf" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">أهداف عليه</label>
+                <input id="standingGa" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">النقاط</label>
+                <input id="standingPoints" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 transition">
+              حفظ الترتيب
+            </button>
+          </form>
+
+          <!-- نموذج إضافة/تحديث هداف -->
+          <form onsubmit="handleScorerSubmit(event)" class="rounded-2xl border border-slate-200 p-4 bg-slate-50/60 space-y-3">
+            <h3 class="font-extrabold text-slate-800 flex items-center justify-between">
+              <span>إضافة / تحديث هداف</span>
+              <button type="button" onclick="resetScorerForm()" class="text-xs font-semibold text-emerald-700 hover:underline">تفريغ النموذج</button>
+            </h3>
+            <input type="hidden" id="scorerEditId" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">اسم اللاعب</label>
+                <input id="scorerPlayer" type="text" required placeholder="مثال: إمام عاشور" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">النادي</label>
+                <input id="scorerTeam" type="text" required placeholder="مثال: الأهلي" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">البطولة</label>
+                <input id="scorerLeague" type="text" required value="الدوري المصري" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">عدد الأهداف</label>
+                <input id="scorerGoals" type="number" min="0" required value="1" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 transition">
+              حفظ الهداف
+            </button>
+          </form>
+
+          <!-- نموذج إضافة/تحديث خبر رياضي -->
+          <form onsubmit="handleNewsSubmit(event)" class="rounded-2xl border border-slate-200 p-4 bg-slate-50/60 space-y-3">
+            <h3 class="font-extrabold text-slate-800 flex items-center justify-between">
+              <span>إضافة / تحديث خبر رياضي</span>
+              <button type="button" onclick="resetNewsForm()" class="text-xs font-semibold text-emerald-700 hover:underline">تفريغ النموذج</button>
+            </h3>
+            <input type="hidden" id="newsEditId" />
+            <div>
+              <label class="block text-xs font-bold mb-1">عنوان الخبر</label>
+              <input id="newsTitle" type="text" required placeholder="اكتب عنوان الخبر الرياضي..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">البطولة / التصنيف</label>
+                <input id="newsLeague" type="text" required value="الدوري المصري" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">التاريخ</label>
+                <input id="newsDate" type="text" required value="اليوم" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">ملخص الخبر</label>
+              <textarea id="newsSummary" rows="2" required placeholder="اكتب تفاصيل الخبر..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 transition">
+              نشر / حفظ الخبر
+            </button>
+          </form>
+        </div>
+
+        <!-- ثانياً: استيراد وتصدير JSON -->
+        <div id="control-json" class="mt-5 hidden space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="refreshJsonTextarea()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-white hover:bg-slate-900">
+              توليد JSON الحالي
+            </button>
+            <button type="button" onclick="copyJsonToClipboard()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-white hover:bg-emerald-800">
+              نسخ JSON
+            </button>
+            <button type="button" onclick="downloadJsonFile()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100">
+              تحميل ملف JSON
+            </button>
+            <button type="button" onclick="applyJsonFromTextarea()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 text-white hover:bg-amber-700">
+              استيراد وتطبيق JSON فوراً
+            </button>
+          </div>
+          <div>
+            <label for="jsonEditorArea" class="block text-xs font-bold text-slate-700 mb-1.5">
+              محتوى JSON الكامل (يمكنك لصق بيانات JSON صالحة ثم الضغط على "استيراد وتطبيق JSON فوراً"):
+            </label>
+            <textarea id="jsonEditorArea" rows="14" dir="ltr" class="w-full rounded-2xl border border-slate-300 bg-slate-900 text-emerald-300 font-mono text-xs p-4 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          </div>
+        </div>
+
+        <!-- ثالثاً: إعدادات الربط مع API رياضي -->
+        <div id="control-api" class="mt-5 hidden space-y-4">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-extrabold text-slate-800">قالب ربط مزود البيانات الرياضي (Sports API)</h3>
+                <p class="text-xs text-slate-600 mt-0.5">
+                  في حال عدم توفر مفتاح أو فشل الاتصال بالشبكة أو قيود CORS، يعود الموقع تلقائياً وبأمان إلى البيانات المحلية المحفوظة.
+                </p>
+              </div>
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="apiAutoSync" type="checkbox" onchange="saveApiSettings()" class="w-4 h-4 accent-emerald-700 rounded" />
+                <span class="text-xs sm:text-sm font-bold text-slate-800">مزامنة تلقائية عند الفتح (Auto-Sync)</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label for="apiProvider" class="block text-xs font-bold mb-1">مزود البيانات (Provider)</label>
+                <select id="apiProvider" onchange="saveApiSettings()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">
+                  <option value="api-football">API-Football (قالب نموذج)</option>
+                  <option value="football-data">Football-Data.org (قالب نموذج)</option>
+                  <option value="custom-json-url">رابط JSON مخصص (Custom Endpoint)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="apiKeyInput" class="block text-xs font-bold mb-1">مفتاح API أو رابط JSON</label>
+                <input id="apiKeyInput" type="text" oninput="saveApiSettings()" placeholder="أدخل API Key أو https://..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+
+              <div>
+                <label for="apiSyncInterval" class="block text-xs font-bold mb-1">فترة المزامنة (بالدقائق)</label>
+                <input id="apiSyncInterval" type="number" min="1" max="1440" value="15" oninput="saveApiSettings()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" onclick="triggerManualApiSync()" class="px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 transition">
+                اختبار ومزامنة الآن
+              </button>
+              <span id="apiLastLog" class="text-xs text-slate-600">الحالة: لم تتم مزامنة خارجية بعد.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- تذييل الصفحة -->
+  <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+      <div>
+        <span class="font-bold text-white">كورة هب (Kooora Hub)</span> — تطبيق ويب رياضي مستقل يعمل بالكامل على المتصفح.
+      </div>
+      <div class="text-slate-400">
+        يتم حفظ التعديلات محلياً في <code class="text-emerald-400">localStorage</code> ما لم يتم استبدالها بـ JSON أو API.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * مفاتيح التخزين في localStorage
+     */
+    const STORAGE_KEYS = {
+      DATA: 'kooora_hub_data_v1',
+      API: 'kooora_hub_api_v1',
+      META: 'kooora_hub_meta_v1'
+    };
+
+    /**
+     * بيانات أولية نموذجية للعرض والاختبار (ليست بثاً حياً تلقائياً)
+     */
+    function createSampleData() {
+      return {
+        matches: [
+          {
+            id: 'm1',
+            homeTeam: 'الأهلي',
+            awayTeam: 'الزمالك',
+            homeScore: 2,
+            awayScore: 1,
+            league: 'الدوري المصري',
+            status: 'FINISHED',
+            timeLabel: 'انتهت • الأسبوع 10'
+          },
+          {
+            id: 'm2',
+            homeTeam: 'بيراميدز',
+            awayTeam: 'المصري',
+            homeScore: 0,
+            awayScore: 0,
+            league: 'الدوري المصري',
+            status: 'SCHEDULED',
+            timeLabel: 'اليوم • 20:00'
+          },
+          {
+            id: 'm3',
+            homeTeam: 'ليفربول',
+            awayTeam: 'آرسنال',
+            homeScore: 1,
+            awayScore: 1,
+            league: 'الدوري الإنجليزي',
+            status: 'LIVE',
+            timeLabel: 'جارية • 64\''
+          },
+          {
+            id: 'm4',
+            homeTeam: 'ريال مدريد',
+            awayTeam: 'برشلونة',
+            homeScore: 0,
+            awayScore: 0,
+            league: 'الدوري الإسباني',
+            status: 'SCHEDULED',
+            timeLabel: 'غداً • 22:00'
+          }
+        ],
+        standings: [
+          { id: 's1', team: 'الأهلي', league: 'الدوري المصري', played: 10, won: 8, drawn: 1, lost: 1, gf: 21, ga: 7, points: 25 },
+          { id: 's2', team: 'بيراميدز', league: 'الدوري المصري', played: 10, won: 7, drawn: 2, lost: 1, gf: 18, ga: 8, points: 23 },
+          { id: 's3', team: 'الزمالك', league: 'الدوري المصري', played: 10, won: 6, drawn: 2, lost: 2, gf: 15, ga: 9, points: 20 },
+          { id: 's4', team: 'ليفربول', league: 'الدوري الإنجليزي', played: 14, won: 10, drawn: 3, lost: 1, gf: 29, ga: 12, points: 33 },
+          { id: 's5', team: 'آرسنال', league: 'الدوري الإنجليزي', played: 14, won: 9, drawn: 3, lost: 2, gf: 26, ga: 11, points: 30 }
+        ],
+        scorers: [
+          { id: 'sc1', player: 'إمام عاشور', team: 'الأهلي', league: 'الدوري المصري', goals: 7 },
+          { id: 'sc2', player: 'فيستون ماييلي', team: 'بيراميدز', league: 'الدوري المصري', goals: 6 },
+          { id: 'sc3', player: 'محمد صلاح', team: 'ليفربول', league: 'الدوري الإنجليزي', goals: 11 },
+          { id: 'sc4', player: 'بوكايو ساكا', team: 'آرسنال', league: 'الدوري الإنجليزي', goals: 8 }
+        ],
+        news: [
+          {
+            id: 'n1',
+            title: 'استعدادات مكثفة في الدوري المصري قبل انطلاق جولة جديدة من المنافسات',
+            league: 'الدوري المصري',
+            date: 'اليوم',
+            summary: 'الأندية تضع اللمسات الأخيرة على تشكيلاتها وتراجع الجاهزية البدنية والفنية قبل صافرة البداية.'
+          },
+          {
+            id: 'n2',
+            title: 'صراع محتدم على صدارة الدوري الإنجليزي الممتاز وسط تقارب النقاط',
+            league: 'الدوري الإنجليزي',
+            date: 'منذ ساعتين',
+            summary: 'المواجهات المباشرة بين فرق المقدمة تحدد ملامح الصدارة في الأسابيع المقبلة.'
+          },
+          {
+            id: 'n3',
+            title: 'ترقب جماهيري لكلاسيكو الدوري الإسباني ومواجهات دوري أبطال أوروبا',
+            league: 'الدوري الإسباني',
+            date: 'أمس',
+            summary: 'تحليلات فنية حول أبرز مفاتيح اللعب والخطط المتوقعة في القمم الكروية المرتقبة.'
+          }
+        ]
+      };
+    }
+
+    /**
+     * هيكل بيانات فارغ للتهيئة النظيفة
+     */
+    function createBlankData() {
+      return {
+        matches: [],
+        standings: [],
+        scorers: [],
+        news: []
+      };
+    }
+
+    let appData = createSampleData();
+    let apiConfig = {
+      provider: 'api-football',
+      apiKey: '',
+      intervalMinutes: 15,
+      autoSync: false
+    };
+    let appMeta = {
+      sourceLabel: 'محلي / افتراضي',
+      lastUpdated: null
+    };
+
+    /**
+     * إظهار إشعار بسيط دون استخدام alert()
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const styles = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-800 text-white border-emerald-600',
+        warn: 'bg-amber-700 text-white border-amber-500',
+        error: 'bg-rose-800 text-white border-rose-600'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-xl transition ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    /**
+     * حفظ البيانات والحالة في localStorage مع معالجة الأخطاء
+     */
+    function saveState(sourceLabel = null) {
+      try {
+        if (sourceLabel) {
+          appMeta.sourceLabel = sourceLabel;
+        }
+        appMeta.lastUpdated = new Date().toLocaleString('ar-EG');
+        localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(appData));
+        localStorage.setItem(STORAGE_KEYS.META, JSON.stringify(appMeta));
+        updateHeaderMeta();
+        refreshJsonTextarea();
+      } catch (err) {
+        console.error('خطأ أثناء حفظ البيانات في localStorage:', err);
+        showToast('تعذر حفظ البيانات في المتصفح (ربما المساحة ممتلئة أو وضع التصفح الخاص).', 'warn');
+      }
+    }
+
+    /**
+     * تحميل الحالة المحفوظة عند بدء التشغيل
+     */
+    function loadSavedState() {
+      try {
+        const rawData = localStorage.getItem(STORAGE_KEYS.DATA);
+        const rawMeta = localStorage.getItem(STORAGE_KEYS.META);
+        const rawApi = localStorage.getItem(STORAGE_KEYS.API);
+
+        if (rawData) {
+          const parsed = JSON.parse(rawData);
+          appData = {
+            matches: Array.isArray(parsed.matches) ? parsed.matches : [],
+            standings: Array.isArray(parsed.standings) ? parsed.standings : [],
+            scorers: Array.isArray(parsed.scorers) ? parsed.scorers : [],
+            news: Array.isArray(parsed.news) ? parsed.news : []
+          };
+        } else {
+          appMeta.lastUpdated = new Date().toLocaleString('ar-EG');
+        }
+
+        if (rawMeta) {
+          const parsedMeta = JSON.parse(rawMeta);
+          appMeta = { ...appMeta, ...parsedMeta };
+        }
+
+        if (rawApi) {
+          const parsedApi = JSON.parse(rawApi);
+          apiConfig = { ...apiConfig, ...parsedApi };
+        }
+      } catch (err) {
+        console.error('خطأ أثناء قراءة البيانات المحفوظة:', err);
+        appData = createSampleData();
+      }
+
+      // تعبئة حقول إعدادات API في الواجهة
+      document.getElementById('apiProvider').value = apiConfig.provider || 'api-football';
+      document.getElementById('apiKeyInput').value = apiConfig.apiKey || '';
+      document.getElementById('apiSyncInterval').value = apiConfig.intervalMinutes || 15;
+      document.getElementById('apiAutoSync').checked = Boolean(apiConfig.autoSync);
+
+      updateHeaderMeta();
+      refreshJsonTextarea();
+    }
+
+    /**
+     * تحديث شارات الحالة وآخر تحديث في الرأس
+     */
+    function updateHeaderMeta() {
+      const badge = document.getElementById('syncStatusBadge');
+      const updated = document.getElementById('lastUpdatedLabel');
+      const bannerText = document.getElementById('modeBannerText');
+
+      if (badge) badge.textContent = `مصدر البيانات: ${appMeta.sourceLabel || 'محلي / افتراضي'}`;
+      if (updated) updated.textContent = `آخر تحديث: ${appMeta.lastUpdated || '--'}`;
+      if (bannerText) {
+        bannerText.textContent = `المصدر الحالي (${appMeta.sourceLabel}): البيانات قابلة للتعديل اليدوي أو استيراد JSON أو الربط مع API رياضي، وتُحفظ محلياً في المتصفح.`;
+      }
+    }
+
+    /**
+     * تبديل التبويبات الرئيسية
+     */
+    function switchTab(tabName) {
+      const panels = document.querySelectorAll('.tab-panel');
+      panels.forEach(p => p.classList.add('hidden'));
+
+      const targetPanel = document.getElementById(`panel-${tabName}`);
+      if (targetPanel) targetPanel.classList.remove('hidden');
+
+      const buttons = document.querySelectorAll('.tab-btn');
+      buttons.forEach(btn => {
+        btn.setAttribute('aria-selected', btn.dataset.tab === tabName ? 'true' : 'false');
+      });
+
+      const quickFilter = document.getElementById('quickFilterBar');
+      if (quickFilter) {
+        quickFilter.classList.toggle('hidden', tabName === 'control');
+      }
+
+      if (tabName === 'control') {
+        refreshJsonTextarea();
+      }
+    }
+
+    /**
+     * تبديل التبويبات الفرعية داخل مركز التحكم
+     */
+    function switchControlSubtab(subtab) {
+      ['manual', 'json', 'api'].forEach(name => {
+        const box = document.getElementById(`control-${name}`);
+        const btn = document.getElementById(`subtab-${name}`);
+        if (box) box.classList.toggle('hidden', name !== subtab);
+        if (btn) {
+          btn.className = name === subtab
+            ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-white'
+            : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+      if (subtab === 'json') refreshJsonTextarea();
+    }
+
+    /**
+     * الحصول على قيم الفلاتر الحالية
+     */
+    function getFilters() {
+      const league = document.getElementById('leagueFilter')?.value || 'ALL';
+      const status = document.getElementById('matchStatusFilter')?.value || 'ALL';
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      return { league, status, query };
+    }
+
+    /**
+     * رسم جميع الأقسام
+     */
+    function renderAllViews() {
+      renderMatches();
+      renderStandings();
+      renderScorers();
+      renderNews();
+    }
+
+    /**
+     * رسم المباريات
+     */
+    function renderMatches() {
+      const grid = document.getElementById('matchesGrid');
+      const countBadge = document.getElementById('matchesCountBadge');
+      if (!grid) return;
+
+      const { league, status, query } = getFilters();
+      const filtered = appData.matches.filter(m => {
+        const matchesLeague = league === 'ALL' || m.league === league;
+        const matchesStatus = status === 'ALL' || m.status === status;
+        const matchesQuery = !query ||
+          `${m.homeTeam} ${m.awayTeam} ${m.league} ${m.timeLabel}`.toLowerCase().includes(query);
+        return matchesLeague && matchesStatus && matchesQuery;
+      });
+
+      if (countBadge) countBadge.textContent = `${filtered.length} مباراة`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">لا توجد مباريات مطابقة للبحث أو الفلتر الحالي.</div>`;
+        return;
+      }
+
+      const statusLabels = {
+        FINISHED: { text: 'منتهية', cls: 'bg-slate-200 text-slate-800' },
+        LIVE: { text: 'جارية', cls: 'bg-rose-100 text-rose-800' },
+        SCHEDULED: { text: 'قادمة', cls: 'bg-emerald-100 text-emerald-800' }
+      };
+
+      grid.innerHTML = filtered.map(m => {
+        const st = statusLabels[m.status] || statusLabels.SCHEDULED;
+        const showScore = m.status !== 'SCHEDULED';
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg">${escapeHtml(m.league)}</span>
+              <span class="font-bold px-2.5 py-1 rounded-lg ${st.cls}">${st.text}</span>
+            </div>
+
+            <div class="grid grid-cols-3 items-center text-center gap-2 py-1">
+              <div class="font-extrabold text-sm sm:text-base text-slate-900">${escapeHtml(m.homeTeam)}</div>
+              <div class="font-extrabold text-lg sm:text-xl px-3 py-1.5 rounded-xl bg-slate-100 text-slate-900" dir="ltr">
+                ${showScore ? `${Number(m.homeScore)} - ${Number(m.awayScore)}` : 'VS'}
+              </div>
+              <div class="font-extrabold text-sm sm:text-base text-slate-900">${escapeHtml(m.awayTeam)}</div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 pt-2.5">
+              <span>${escapeHtml(m.timeLabel || '')}</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="editMatch('${m.id}')" class="text-emerald-700 font-bold hover:underline">تعديل</button>
+                <button type="button" onclick="deleteItem('matches', '${m.id}')" class="text-rose-600 font-bold hover:underline">حذف</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /**
+     * رسم جدول الترتيب
+     */
+    function renderStandings() {
+      const tbody = document.getElementById('standingsTableBody');
+      if (!tbody) return;
+
+      const { league, query } = getFilters();
+      const filtered = appData.standings
+        .filter(s => {
+          const okLeague = league === 'ALL' || s.league === league;
+          const okQuery = !query || `${s.team} ${s.league}`.toLowerCase().includes(query);
+          return okLeague && okQuery;
+        })
+        .sort((a, b) => (Number(b.points) - Number(a.points)) || ((Number(b.gf) - Number(b.ga)) - (Number(a.gf) - Number(a.ga))));
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-500">لا توجد بيانات ترتيب مطابقة.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((s, idx) => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-3 px-3 font-extrabold text-emerald-700">${idx + 1}</td>
+          <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(s.team)}</td>
+          <td class="py-3 px-3 text-slate-600 text-xs">${escapeHtml(s.league)}</td>
+          <td class="py-3 px-3 text-center">${Number(s.played)}</td>
+          <td class="py-3 px-3 text-center text-emerald-700 font-semibold">${Number(s.won)}</td>
+          <td class="py-3 px-3 text-center text-slate-600">${Number(s.drawn)}</td>
+          <td class="py-3 px-3 text-center text-rose-600">${Number(s.lost)}</td>
+          <td class="py-3 px-3 text-center text-xs" dir="ltr">${Number(s.gf)}:${Number(s.ga)}</td>
+          <td class="py-3 px-4 text-center font-extrabold text-slate-900">
+            <div class="flex items-center justify-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900">${Number(s.points)}</span>
+              <button type="button" onclick="editStanding('${s.id}')" class="text-xs text-emerald-700 hover:underline">تعديل</button>
+              <button type="button" onclick="deleteItem('standings', '${s.id}')" class="text-xs text-rose-600 hover:underline">حذف</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    /**
+     * رسم قائمة الهدافين
+     */
+    function renderScorers() {
+      const grid = document.getElementById('scorersGrid');
+      if (!grid) return;
+
+      const { league, query } = getFilters();
+      const filtered = appData.scorers
+        .filter(sc => {
+          const okLeague = league === 'ALL' || sc.league === league;
+          const okQuery = !query || `${sc.player} ${sc.team} ${sc.league}`.toLowerCase().includes(query);
+          return okLeague && okQuery;
+        })
+        .sort((a, b) => Number(b.goals) - Number(a.goals));
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">لا يوجد هدافون مطابقون للبحث أو الفلتر الحالي.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((sc, idx) => `
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-900 font-extrabold flex items-center justify-center text-sm">
+              ${idx + 1}
+            </div>
+            <div>
+              <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">${escapeHtml(sc.player)}</h3>
+              <p class="text-xs text-slate-500">${escapeHtml(sc.team)} • ${escapeHtml(sc.league)}</p>
+            </div>
+          </div>
+          <div class="text-left">
+            <div class="text-lg font-extrabold text-emerald-700">${Number(sc.goals)} <span class="text-xs font-semibold">هدف</span></div>
+            <div class="flex items-center gap-2 text-xs mt-1">
+              <button type="button" onclick="editScorer('${sc.id}')" class="text-emerald-700 hover:underline">تعديل</button>
+              <button type="button" onclick="deleteItem('scorers', '${sc.id}')" class="text-rose-600 hover:underline">حذف</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    /**
+     * رسم الأخبار الرياضية
+     */
+    function renderNews() {
+      const grid = document.getElementById('newsGrid');
+      const badge = document.getElementById('newsCountBadge');
+      if (!grid) return;
+
+      const { league, query } = getFilters();
+      const filtered = appData.news.filter(n => {
+        const okLeague = league === 'ALL' || n.league === league;
+        const okQuery = !query || `${n.title} ${n.summary} ${n.league}`.toLowerCase().includes(query);
+        return okLeague && okQuery;
+      });
+
+      if (badge) badge.textContent = `${filtered.length} خبر`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">لا توجد أخبار مطابقة للبحث أو الفلتر الحالي.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(n => `
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span class="font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg">${escapeHtml(n.league)}</span>
+              <span>${escapeHtml(n.date || '')}</span>
+            </div>
+            <h3 class="font-extrabold text-slate-900 text-base leading-snug">${escapeHtml(n.title)}</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(n.summary)}</p>
+          </div>
+          <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-2.5 text-xs">
+            <button type="button" onclick="editNews('${n.id}')" class="text-emerald-700 font-bold hover:underline">تعديل</button>
+            <button type="button" onclick="deleteItem('news', '${n.id}')" class="text-rose-600 font-bold hover:underline">حذف</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    /**
+     * معالجة حفظ/تعديل مباراة
+     */
+    function handleMatchSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('matchEditId').value;
+      const item = {
+        id: editId || `m_${Date.now()}`,
+        homeTeam: document.getElementById('matchHomeTeam').value.trim(),
+        awayTeam: document.getElementById('matchAwayTeam').value.trim(),
+        homeScore: Number(document.getElementById('matchHomeScore').value) || 0,
+        awayScore: Number(document.getElementById('matchAwayScore').value) || 0,
+        status: document.getElementById('matchStatus').value,
+        league: document.getElementById('matchLeague').value.trim() || 'الدوري المصري',
+        timeLabel: document.getElementById('matchTime').value.trim() || 'مجدولة'
+      };
+
+      if (editId) {
+        appData.matches = appData.matches.map(m => m.id === editId ? item : m);
+      } else {
+        appData.matches.unshift(item);
+      }
+
+      saveState('تعديل يدوي');
+      resetMatchForm();
+      renderMatches();
+      showToast('تم حفظ بيانات المباراة بنجاح.', 'success');
+    }
+
+    function editMatch(id) {
+      const m = appData.matches.find(x => x.id === id);
+      if (!m) return;
+      switchTab('control');
+      switchControlSubtab('manual');
+      document.getElementById('matchEditId').value = m.id;
+      document.getElementById('matchHomeTeam').value = m.homeTeam;
+      document.getElementById('matchAwayTeam').value = m.awayTeam;
+      document.getElementById('matchHomeScore').value = m.homeScore;
+      document.getElementById('matchAwayScore').value = m.awayScore;
+      document.getElementById('matchStatus').value = m.status;
+      document.getElementById('matchLeague').value = m.league;
+      document.getElementById('matchTime').value = m.timeLabel || '';
+      showToast('تم تحميل المباراة في نموذج التعديل.', 'info');
+    }
+
+    function resetMatchForm() {
+      document.getElementById('matchEditId').value = '';
+      document.getElementById('matchHomeTeam').value = '';
+      document.getElementById('matchAwayTeam').value = '';
+      document.getElementById('matchHomeScore').value = '0';
+      document.getElementById('matchAwayScore').value = '0';
+      document.getElementById('matchStatus').value = 'SCHEDULED';
+      document.getElementById('matchTime').value = '';
+    }
+
+    /**
+     * معالجة حفظ/تعديل فريق في جدول الترتيب
+     */
+    function handleStandingSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('standingEditId').value;
+      const item = {
+        id: editId || `s_${Date.now()}`,
+        team: document.getElementById('standingTeam').value.trim(),
+        league: document.getElementById('standingLeague').value.trim() || 'الدوري المصري',
+        played: Number(document.getElementById('standingPlayed').value) || 0,
+        won: Number(document.getElementById('standingWon').value) || 0,
+        drawn: Number(document.getElementById('standingDrawn').value) || 0,
+        lost: Number(document.getElementById('standingLost').value) || 0,
+        gf: Number(document.getElementById('standingGf').value) || 0,
+        ga: Number(document.getElementById('standingGa').value) || 0,
+        points: Number(document.getElementById('standingPoints').value) || 0
+      };
+
+      if (editId) {
+        appData.standings = appData.standings.map(s => s.id === editId ? item : s);
+      } else {
+        appData.standings.push(item);
+      }
+
+      saveState('تعديل يدوي');
+      resetStandingForm();
+      renderStandings();
+      showToast('تم حفظ بيانات الترتيب بنجاح.', 'success');
+    }
+
+    function editStanding(id) {
+      const s = appData.standings.find(x => x.id === id);
+      if (!s) return;
+      switchTab('control');
+      switchControlSubtab('manual');
+      document.getElementById('standingEditId').value = s.id;
+      document.getElementById('standingTeam').value = s.team;
+      document.getElementById('standingLeague').value = s.league;
+      document.getElementById('standingPlayed').value = s.played;
+      document.getElementById('standingWon').value = s.won;
+      document.getElementById('standingDrawn').value = s.drawn;
+      document.getElementById('standingLost').value = s.lost;
+      document.getElementById('standingGf').value = s.gf;
+      document.getElementById('standingGa').value = s.ga;
+      document.getElementById('standingPoints').value = s.points;
+      showToast('تم تحميل بيانات الفريق للتعديل.', 'info');
+    }
+
+    function resetStandingForm() {
+      document.getElementById('standingEditId').value = '';
+      document.getElementById('standingTeam').value = '';
+      document.getElementById('standingPlayed').value = '0';
+      document.getElementById('standingWon').value = '0';
+      document.getElementById('standingDrawn').value = '0';
+      document.getElementById('standingLost').value = '0';
+      document.getElementById('standingGf').value = '0';
+      document.getElementById('standingGa').value = '0';
+      document.getElementById('standingPoints').value = '0';
+    }
+
+    /**
+     * معالجة حفظ/تعديل هداف
+     */
+    function handleScorerSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('scorerEditId').value;
+      const item = {
+        id: editId || `sc_${Date.now()}`,
+        player: document.getElementById('scorerPlayer').value.trim(),
+        team: document.getElementById('scorerTeam').value.trim(),
+        league: document.getElementById('scorerLeague').value.trim() || 'الدوري المصري',
+        goals: Number(document.getElementById('scorerGoals').value) || 0
+      };
+
+      if (editId) {
+        appData.scorers = appData.scorers.map(sc => sc.id === editId ? item : sc);
+      } else {
+        appData.scorers.push(item);
+      }
+
+      saveState('تعديل يدوي');
+      resetScorerForm();
+      renderScorers();
+      showToast('تم حفظ بيانات الهداف بنجاح.', 'success');
+    }
+
+    function editScorer(id) {
+      const sc = appData.scorers.find(x => x.id === id);
+      if (!sc) return;
+      switchTab('control');
+      switchControlSubtab('manual');
+      document.getElementById('scorerEditId').value = sc.id;
+      document.getElementById('scorerPlayer').value = sc.player;
+      document.getElementById('scorerTeam').value = sc.team;
+      document.getElementById('scorerLeague').value = sc.league;
+      document.getElementById('scorerGoals').value = sc.goals;
+      showToast('تم تحميل بيانات الهداف للتعديل.', 'info');
+    }
+
+    function resetScorerForm() {
+      document.getElementById('scorerEditId').value = '';
+      document.getElementById('scorerPlayer').value = '';
+      document.getElementById('scorerTeam').value = '';
+      document.getElementById('scorerGoals').value = '1';
+    }
+
+    /**
+     * معالجة حفظ/تعديل خبر
+     */
+    function handleNewsSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('newsEditId').value;
+      const item = {
+        id: editId || `n_${Date.now()}`,
+        title: document.getElementById('newsTitle').value.trim(),
+        league: document.getElementById('newsLeague').value.trim() || 'الدوري المصري',
+        date: document.getElementById('newsDate').value.trim() || 'اليوم',
+        summary: document.getElementById('newsSummary').value.trim()
+      };
+
+      if (editId) {
+        appData.news = appData.news.map(n => n.id === editId ? item : n);
+      } else {
+        appData.news.unshift(item);
+      }
+
+      saveState('تعديل يدوي');
+      resetNewsForm();
+      renderNews();
+      showToast('تم حفظ الخبر الرياضي بنجاح.', 'success');
+    }
+
+    function editNews(id) {
+      const n = appData.news.find(x => x.id === id);
+      if (!n) return;
+      switchTab('control');
+      switchControlSubtab('manual');
+      document.getElementById('newsEditId').value = n.id;
+      document.getElementById('newsTitle').value = n.title;
+      document.getElementById('newsLeague').value = n.league;
+      document.getElementById('newsDate').value = n.date;
+      document.getElementById('newsSummary').value = n.summary;
+      showToast('تم تحميل الخبر للتعديل.', 'info');
+    }
+
+    function resetNewsForm() {
+      document.getElementById('newsEditId').value = '';
+      document.getElementById('newsTitle').value = '';
+      document.getElementById('newsDate').value = 'اليوم';
+      document.getElementById('newsSummary').value = '';
+    }
+
+    /**
+     * حذف عنصر من أي قسم
+     */
+    function deleteItem(collection, id) {
+      if (!Array.isArray(appData[collection])) return;
+      appData[collection] = appData[collection].filter(item => item.id !== id);
+      saveState('تعديل يدوي');
+      renderAllViews();
+      showToast('تم حذف العنصر.', 'info');
+    }
+
+    /**
+     * إعادة الضبط / التهيئة الفارغة / المسح النهائي
+     */
+    function resetToSampleData() {
+      appData = createSampleData();
+      saveState('بيانات نموذجية');
+      renderAllViews();
+      showToast('تمت استعادة البيانات النموذجية.', 'success');
+    }
+
+    function initBlankData() {
+      appData = createBlankData();
+      saveState('تهيئة فارغة');
+      renderAllViews();
+      showToast('تمت تهيئة بيانات فارغة جاهزة للإدخال.', 'info');
+    }
+
+    function clearAllStoredData() {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.DATA);
+        localStorage.removeItem(STORAGE_KEYS.META);
+      } catch (err) {
+        console.error(err);
+      }
+      appData = createSampleData();
+      appMeta = {
+        sourceLabel: 'محلي / افتراضي',
+        lastUpdated: new Date().toLocaleString('ar-EG')
+      };
+      updateHeaderMeta();
+      refreshJsonTextarea();
+      renderAllViews();
+      showToast('تم مسح البيانات المحفوظة من المتصفح.', 'warn');
+    }
+
+    /**
+     * أدوات JSON: توليد، نسخ، تحميل، واستيراد
+     */
+    function refreshJsonTextarea() {
+      const area = document.getElementById('jsonEditorArea');
+      if (!area) return;
+      area.value = JSON.stringify(appData, null, 2);
+    }
+
+    function copyJsonToClipboard() {
+      const area = document.getElementById('jsonEditorArea');
+      if (!area) return;
+      area.value = JSON.stringify(appData, null, 2);
+      area.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ JSON إلى الحافظة.', 'success');
+      } catch (err) {
+        showToast('تعذر النسخ التلقائي، يمكنك نسخ النص مباشرة من الصندوق.', 'warn');
+      }
+    }
+
+    function downloadJsonFile() {
+      try {
+        const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'kooora-hub-data.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast('تم تحميل ملف kooora-hub-data.json.', 'success');
+      } catch (err) {
+        showToast('تعذر تحميل ملف JSON.', 'error');
+      }
+    }
+
+    function applyJsonFromTextarea() {
+      const area = document.getElementById('jsonEditorArea');
+      if (!area) return;
+      try {
+        const parsed = JSON.parse(area.value);
+        if (!parsed || typeof parsed !== 'object') {
+          throw new Error('صيغة JSON غير صالحة');
+        }
+        appData = {
+          matches: Array.isArray(parsed.matches) ? parsed.matches : [],
+          standings: Array.isArray(parsed.standings) ? parsed.standings : [],
+          scorers: Array.isArray(parsed.scorers) ? parsed.scorers : [],
+          news: Array.isArray(parsed.news) ? parsed.news : []
+        };
+        saveState('استيراد JSON');
+        renderAllViews();
+        showToast('تم استيراد وتطبيق بيانات JSON بنجاح.', 'success');
+      } catch (err) {
+        showToast(`خطأ في صيغة JSON: ${err.message}`, 'error');
+      }
+    }
+
+    /**
+     * إعدادات وقالب ربط API مع عودة آمنة للبيانات المحلية
+     */
+    function saveApiSettings() {
+      apiConfig = {
+        provider: document.getElementById('apiProvider').value,
+        apiKey: document.getElementById('apiKeyInput').value.trim(),
+        intervalMinutes: Math.max(1, Number(document.getElementById('apiSyncInterval').value) || 15),
+        autoSync: Boolean(document.getElementById('apiAutoSync').checked)
+      };
+      try {
+        localStorage.setItem(STORAGE_KEYS.API, JSON.stringify(apiConfig));
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    /**
+     * تنفيذ مزامنة تجريبية/خارجية مع العودة للبيانات المحلية عند غياب المفتاح أو فشل الاتصال
+     */
+    async function triggerManualApiSync() {
+      saveApiSettings();
+      const logEl = document.getElementById('apiLastLog');
+
+      if (!apiConfig.apiKey) {
+        const msg = 'لم يتم إدخال مفتاح API أو رابط JSON؛ تم الإبقاء على البيانات المحلية المحفوظة بأمان.';
+        if (logEl) logEl.textContent = `الحالة: ${msg}`;
+        showToast(msg, 'warn');
+        return;
+      }
+
+      if (logEl) logEl.textContent = 'الحالة: جارٍ محاولة الاتصال بالمصدر الخارجي...';
+
+      try {
+        // في وضع الرابط المخصص المباشر نحاول جلب JSON إذا كان رابط http/https صالحاً
+        if (apiConfig.provider === 'custom-json-url' && /^https?:\/\//i.test(apiConfig.apiKey)) {
+          const res = await fetch(apiConfig.apiKey, { mode: 'cors' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const payload = await res.json();
+          if (payload && typeof payload === 'object') {
+            appData = {
+              matches: Array.isArray(payload.matches) ? payload.matches : appData.matches,
+              standings: Array.isArray(payload.standings) ? payload.standings : appData.standings,
+              scorers: Array.isArray(payload.scorers) ? payload.scorers : appData.scorers,
+              news: Array.isArray(payload.news) ? payload.news : appData.news
+            };
+            saveState(`API (${apiConfig.provider})`);
+            renderAllViews();
+            if (logEl) logEl.textContent = `الحالة: تمت المزامنة بنجاح في ${new Date().toLocaleTimeString('ar-EG')}.`;
+            showToast('تمت مزامنة البيانات من المصدر الخارجي.', 'success');
+            return;
+          }
+        }
+
+        // بالنسبة لقوالب المزودين (API-Football / Football-Data) نوضح أن الربط يتطلب إعداد Endpoint/Proxy حسب الخطة
+        const fallbackMsg = `تم التحقق من إعدادات (${apiConfig.provider}). لتفعيل الجلب الفعلي المباشر دون قيود CORS أو مفاتيح مكشوفة، يُنصح بربط نقطة نهاية أو Proxy مناسب؛ تم الإبقاء على البيانات المحلية الحالية.`;
+        if (logEl) logEl.textContent = `الحالة: ${fallbackMsg}`;
+        showToast('تم الإبقاء على البيانات المحلية بأمان.', 'info');
+      } catch (err) {
+        const errMsg = `تعذر الجلب الخارجي (${err.message})؛ تم الاعتماد التلقائي على البيانات المحلية المحفوظة.`;
+        if (logEl) logEl.textContent = `الحالة: ${errMsg}`;
+        showToast(errMsg, 'warn');
+      }
+    }
+
+    /**
+     * حماية بسيطة للنصوص المدخلة عند عرضها في HTML
+     */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // تهيئة التطبيق عند تحميل الصفحة
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedState();
+      renderAllViews();
+
+      if (apiConfig.autoSync && apiConfig.apiKey) {
+        triggerManualApiSync();
+      }
+    });
+  </script>
+</body>
+</html>
